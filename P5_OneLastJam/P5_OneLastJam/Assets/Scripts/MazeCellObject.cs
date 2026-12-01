@@ -2,15 +2,16 @@ using UnityEngine;
 
 public class MazeCellObject : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    [SerializeField] GameObject topWall;
+    [SerializeField] GameObject bottomWall;
+    [SerializeField] GameObject rightWall;
+    [SerializeField] GameObject leftWall;
 
-    // Update is called once per frame
-    void Update()
+    public void Init (bool top, bool bottom, bool right, bool left)
     {
-        
+        topWall.SetActive(top);
+        bottomWall.SetActive(bottom);
+        rightWall.SetActive(right);
+        leftWall.SetActive(left);
     }
 }

@@ -13,7 +13,7 @@ public class MazeGenerator : MonoBehaviour
     MazeCell[,] maze;
     Vector2Int currentCell;
 
-    private MazeCell[,] GetMaze()
+    public MazeCell[,] GetMaze()
     {
         maze = new MazeCell[mazeWidth, mazeHeight]; 
         for (int x = 0; x < mazeWidth; x++)
