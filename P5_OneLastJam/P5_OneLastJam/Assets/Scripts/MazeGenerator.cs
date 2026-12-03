@@ -106,10 +106,12 @@ public class MazeGenerator : MonoBehaviour
         }
         else if (primaryCell.y < secondaryCell.y)
         {
-            maze[secondaryCell.x, secondaryCell.y].topWall = false;
+            
+            maze[primaryCell.x, primaryCell.y].topWall = false;
         }
         else if (primaryCell.y > secondaryCell.y)
         {
+            
             maze[secondaryCell.x, secondaryCell.y].topWall = false;
         }
     }
@@ -120,7 +122,7 @@ public class MazeGenerator : MonoBehaviour
     {
         //Perform a quick check to make sure our start position is within the boundaries of the map, 
         //if not, set them to a default (0) and throw a little warning up
-
+        
         if(x < 0 || y < 0 || x > mazeWidth - 1 || y > mazeHeight - 1)
         {
             x = y = 0;
@@ -129,9 +131,11 @@ public class MazeGenerator : MonoBehaviour
 
         //Set current cell to the starting position we were passed
         currentCell = new Vector2Int(x, y);
+        maze[currentCell.x, currentCell.y].visited = true;
 
         //List to keep track of our current path
         List<Vector2Int> path = new List<Vector2Int>();
+        path.Add(currentCell);
 
         //Loop until we encounter a dead end
         bool deadEnd = false;
