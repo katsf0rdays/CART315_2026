@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class BubblePickup : MonoBehaviour
+public class OrbPickup : MonoBehaviour
 {
     [Header("Audio")]
     public AudioClip popSound;
