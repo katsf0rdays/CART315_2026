@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 
+//Copy pasted from previous project 
 public class CounterUI : MonoBehaviour
 {
     public TextMeshProUGUI counterText;

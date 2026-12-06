@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+//Copy pasted from previous project
 namespace Cart315.FirstPerson
 {
     [RequireComponent(typeof(FPController), typeof(AudioSource))]

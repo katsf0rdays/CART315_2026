@@ -1,5 +1,6 @@
 using UnityEngine;
 
+//Copy pasted from previous project
 public class OrbPickup : MonoBehaviour
 {
     [Header("Audio")]
