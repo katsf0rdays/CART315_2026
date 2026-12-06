@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 2250743018754386547}
   - component: {fileID: 1211834284372185793}
   m_Layer: 0
-  m_Name: Sphere
+  m_Name: Orb
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
