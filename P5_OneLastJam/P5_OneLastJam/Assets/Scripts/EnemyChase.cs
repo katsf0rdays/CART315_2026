@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,14 +9,21 @@ public class EnemyChase : MonoBehaviour
     public float moveSpeed = 1.5f;
     public float heightOffset = 0.5f;
 
-    [Header("UI Reference")]
-    public GameObject endGameScreen;
-
     [Header("Visual Contact Shake")]
     public float maxSightDistance = 15f;
     public float minShakeIntensity = 0.03f;
     public float maxShakeIntensity = 0.25f;
     public LayerMask wallLayerMask;
+
+    [Header("Visual Contact Audio")]
+    public AudioSource sightAudioSource;
+    public AudioClip spotSound;
+    [Range(0f, 1f)]
+    public float maxSpotVolume = 1f;
+    public float totalPlayDuration = 10f;
+    public float fadeOutDuration = 3f;
+    [Tooltip("Minimum seconds before the sound can re-trigger if the player looks away and back")]
+    public float soundCooldown = 10f;
 
     private MazeGenerator mazeGenerator;
     private Transform playerTransform;
@@ -24,6 +32,18 @@ public class EnemyChase : MonoBehaviour
     private List<Vector2Int> currentPath = new List<Vector2Int>();
     private float pathUpdateTimer = 0f;
     private bool isGameOver = false;
+
+    private bool wasLookingAtCube = false;
+    private float lastSoundTime = -999f;
+    private Coroutine audioFadeCoroutine;
+
+    private void Awake()
+    {
+        if (sightAudioSource == null)
+        {
+            sightAudioSource = GetComponent<AudioSource>();
+        }
+    }
 
     // Called by MazeRenderer right after spawning
     public void Init(MazeGenerator generator, Transform player, float size)
@@ -54,19 +74,28 @@ public class EnemyChase : MonoBehaviour
 
     private void MoveAlongPath()
     {
-        // Index 0 is the current cell, Index 1 is the next step
-        if (currentPath == null || currentPath.Count < 2) return;
+        if (currentPath == null || currentPath.Count == 0) return;
 
-        Vector2Int nextCell = currentPath[1];
-        Vector3 targetPos = GridToWorld(nextCell);
+        Vector3 targetPos;
+
+        if (currentPath.Count >= 2)
+        {
+            // Move toward the center of the next cell in the path
+            Vector2Int nextCell = currentPath[1];
+            targetPos = GridToWorld(nextCell);
+
+            if (Vector3.Distance(transform.position, targetPos) < 0.05f)
+            {
+                currentPath.RemoveAt(0);
+            }
+        }
+        else
+        {
+            // Cube is in the exact same cell as the player: move directly at the player!
+            targetPos = new Vector3(playerTransform.position.x, heightOffset, playerTransform.position.z);
+        }
 
         transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
-
-        // If we reached the center of the next cell, remove the old cell from the path
-        if (Vector3.Distance(transform.position, targetPos) < 0.05f)
-        {
-            currentPath.RemoveAt(0);
-        }
     }
 
     // Breadth-First Search using your exact wall data
@@ -157,10 +186,7 @@ public class EnemyChase : MonoBehaviour
         {
             isGameOver = true;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
-            if (endGameScreen != null)
-            {
-                endGameScreen.SetActive(true);
-            }
+
             // Unlock cursor for UI interaction
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -170,29 +196,76 @@ public class EnemyChase : MonoBehaviour
     private void CheckVisualContact()
     {
         Camera playerCam = Camera.main;
-        if (playerCam == null || CameraShake.Instance == null) return;
+        if (playerCam == null) return;
 
+        bool isLookingAtCube = false;
         Vector3 dirToCube = transform.position - playerCam.transform.position;
         float distance = dirToCube.magnitude;
 
-        // 1. Check if within sight range
-        if (distance > maxSightDistance) return;
-
-        // 2. Check if cube is inside the camera's field of view
-        Vector3 viewportPos = playerCam.WorldToViewportPoint(transform.position);
-        bool inFrontOfCamera = viewportPos.z > 0f &&
-                               viewportPos.x >= 0f && viewportPos.x <= 1f &&
-                               viewportPos.y >= 0f && viewportPos.y <= 1f;
-
-        if (!inFrontOfCamera) return;
-
-        // 3. Raycast to verify no maze wall is blocking the player's view
-        if (!Physics.Raycast(playerCam.transform.position, dirToCube.normalized, distance, wallLayerMask))
+        // Checks sight range & checks camera field of view (without returning early)
+        if (distance <= maxSightDistance)
         {
-            // Closer cube = stronger shake
-            float proximity = 1f - Mathf.Clamp01(distance / maxSightDistance);
-            float intensity = Mathf.Lerp(minShakeIntensity, maxShakeIntensity, proximity);
-            CameraShake.Instance.Shake(intensity);
+            Vector3 viewportPos = playerCam.WorldToViewportPoint(transform.position);
+            bool inFrontOfCamera = viewportPos.z > 0f &&
+                                   viewportPos.x >= 0f && viewportPos.x <= 1f &&
+                                   viewportPos.y >= 0f && viewportPos.y <= 1f;
+
+            // 3. Raycast to verify no maze wall is blocking the player's view
+            if (inFrontOfCamera && !Physics.Raycast(playerCam.transform.position, dirToCube.normalized, distance, wallLayerMask))
+            {
+                isLookingAtCube = true;
+
+                if (CameraShake.Instance != null)
+                {
+                    float proximity = 1f - Mathf.Clamp01(distance / maxSightDistance);
+                    float intensity = Mathf.Lerp(minShakeIntensity, maxShakeIntensity, proximity);
+                    CameraShake.Instance.Shake(intensity);
+                }
+            }
         }
+
+        // Start the 10-second play & fade coroutine on the exact frame visual contact begins
+        if (isLookingAtCube && !wasLookingAtCube && Time.time >= lastSoundTime + soundCooldown)
+        {
+            if (sightAudioSource != null && spotSound != null)
+            {
+                if (audioFadeCoroutine != null)
+                {
+                    StopCoroutine(audioFadeCoroutine);
+                }
+                audioFadeCoroutine = StartCoroutine(PlayAndFadeSound());
+                lastSoundTime = Time.time;
+            }
+        }
+
+        //Updates at the end so looking away properly resets the trigger
+        wasLookingAtCube = isLookingAtCube;
+    }
+    private IEnumerator PlayAndFadeSound()
+    {
+        sightAudioSource.clip = spotSound;
+        sightAudioSource.volume = maxSpotVolume;
+        sightAudioSource.loop = true; // Loops automatically if the clip is shorter than 10 seconds
+        sightAudioSource.Play();
+
+        float fullVolumeDuration = Mathf.Max(0f, totalPlayDuration - fadeOutDuration);
+        yield return new WaitForSeconds(fullVolumeDuration);
+
+        float elapsed = 0f;
+        while (elapsed < fadeOutDuration)
+        {
+            elapsed += Time.deltaTime;
+            sightAudioSource.volume = Mathf.Lerp(maxSpotVolume, 0f, elapsed / fadeOutDuration);
+            yield return null;
+        }
+
+        sightAudioSource.volume = 0f;
+        sightAudioSource.Stop();
+        audioFadeCoroutine = null;
+    }
+
+    public void IncreaseSpeed(float amount)
+    {
+        moveSpeed += amount;
     }
 }

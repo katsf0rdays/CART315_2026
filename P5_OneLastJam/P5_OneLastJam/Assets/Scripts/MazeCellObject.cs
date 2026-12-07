@@ -32,16 +32,25 @@ public class MazeCellObject : MonoBehaviour
 
         if (exitMaterial != null)
         {
-            foreach (Renderer wallRenderer in targetWall.GetComponentsInChildren<Renderer>())
+            Renderer wallRenderer = targetWall.GetComponent<Renderer>();
+            if (wallRenderer != null)
             {
                 wallRenderer.material = exitMaterial;
             }
         }
 
-        // Disable all colliders on that wall so the player can walk through
-        foreach (Collider wallCollider in targetWall.GetComponentsInChildren<Collider>())
+        // Disables ONLY the parent wall's collider so the player can walk through while keeping the corner post solid
+        Collider wallCollider = targetWall.GetComponent<Collider>();
+        if (wallCollider != null)
         {
             wallCollider.enabled = !passable;
+        }
+
+        // Start playing the 3D proximity sound on the chosen exit wall
+        AudioSource exitAudio = targetWall.GetComponentInChildren<AudioSource>();
+        if (exitAudio != null && !exitAudio.isPlaying)
+        {
+            exitAudio.Play();
         }
     }
 }

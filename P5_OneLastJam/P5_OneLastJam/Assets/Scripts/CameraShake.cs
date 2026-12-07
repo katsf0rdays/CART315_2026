@@ -10,6 +10,14 @@ public class CameraShake : MonoBehaviour
     private Vector3 originalLocalPos;
     private float currentShakeIntensity = 0f;
 
+
+    [Header("Background Audio Settings")]
+    [SerializeField] private AudioSource backgroundAudio;
+    [Range(0f, 1f)]
+    [SerializeField] private float normalVolume = 0.2f;
+    [Range(0f, 1f)]
+    [SerializeField] private float maxLookVolume = 0.8f;
+    [SerializeField] private float volumeChangeSpeed = 5f;
     private void Awake()
     {
         Instance = this;
@@ -18,6 +26,14 @@ public class CameraShake : MonoBehaviour
 
     private void LateUpdate()
     {
+        // Determine volume based on whether Shake() was called this frame
+        float targetVolume = (currentShakeIntensity > 0f) ? maxLookVolume : normalVolume;
+
+        if (backgroundAudio != null)
+        {
+            backgroundAudio.volume = Mathf.Lerp(backgroundAudio.volume, targetVolume, volumeChangeSpeed * Time.deltaTime);
+        }
+
         if (currentShakeIntensity > 0f)
         {
             // Apply random jitter relative to the camera's resting local position

@@ -121,10 +121,6 @@ public class MazeRenderer : MonoBehaviour
 
             if (cc != null) cc.enabled = true;
         }
-        else
-        {
-            Debug.LogWarning("Player Transform is not assigned in the Inspector!");
-        }
 
         return centerCell;
     }
@@ -241,5 +237,7 @@ public class MazeRenderer : MonoBehaviour
 
         triggerObj.AddComponent<ExitWinTrigger>();
     }
+
+
 
 }
