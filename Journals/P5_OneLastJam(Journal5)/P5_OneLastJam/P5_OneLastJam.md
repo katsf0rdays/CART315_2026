@@ -7,9 +7,10 @@
 5. Orb pickup + randomly generated on the map (sound that gets louder as the player gets closer to it)
 6. Enemy UI (probably a pair of eyes or a wall of black)
 7. Enemy code + sound (sound gets louder as it approaches the user & gets faster as the user picks up more orbs)
-8. Map UI when user has picked up all orbs (trail that gets created & door opens) 
-9. End menu UI + code when exiting door 
-10. Atmospheric sound 
+8. Screen shake addition + sound 
+9. Map UI when user has picked up all orbs (trail that gets created & door opens) 
+10. End menu UI + code when exiting door 
+11. Atmospheric sound 
 
 
 Tutorials consulted: 

@@ -8,6 +8,9 @@ public class MazeRenderer : MonoBehaviour
     [SerializeField] GameObject MazeCellPrefab;
     public float CellSize = 1f;
 
+    [Header("Enemy Spawning")]
+    [SerializeField] GameObject chaserCubePrefab;
+
     [Header("Player Spawning")]
     [SerializeField] Transform playerTransform; 
     [SerializeField] float playerSpawnHeight = 0f; // Prevents falling through the floor
@@ -17,6 +20,21 @@ public class MazeRenderer : MonoBehaviour
     [SerializeField] GameObject orbPrefab;
     [SerializeField] int numberOfOrbs = 10;
     [SerializeField] float orbHeight = 0.5f;
+
+    [Header("Exit Settings")]
+    [SerializeField] Material exitWallMaterial;
+
+    private struct OuterWallCandidate
+    {
+        public MazeCellObject cellObj;
+        public int x, y;
+        public bool top, bottom, right, left;
+        public Direction exitSide;
+    }
+
+    private GameObject exitWall;
+    private List<OuterWallCandidate> outerWallCandidates = new List<OuterWallCandidate>();
+
 
     private void Start()
     {
@@ -44,11 +62,40 @@ public class MazeRenderer : MonoBehaviour
                 if (y == 0) bottom = true;
 
                 mazeCell.Init(top, bottom, right, left);
+
+                if (x == 0)
+                    outerWallCandidates.Add(new OuterWallCandidate { cellObj = mazeCell, x = x, y = y, top = top, bottom = bottom, right = right, left = left, exitSide = Direction.Left });
+                if (x == mazeGenerator.mazeWidth - 1)
+                    outerWallCandidates.Add(new OuterWallCandidate { cellObj = mazeCell, x = x, y = y, top = top, bottom = bottom, right = right, left = left, exitSide = Direction.Right });
+                if (y == 0)
+                    outerWallCandidates.Add(new OuterWallCandidate { cellObj = mazeCell, x = x, y = y, top = top, bottom = bottom, right = right, left = left, exitSide = Direction.Down });
+                if (y == mazeGenerator.mazeHeight - 1)
+                    outerWallCandidates.Add(new OuterWallCandidate { cellObj = mazeCell, x = x, y = y, top = top, bottom = bottom, right = right, left = left, exitSide = Direction.Up });
+            
             }
         }
 
         Vector2Int centerCell = SpawnPlayerInCenter();
         SpawnOrbs();
+        SpawnChaser(maze);
+    }
+
+    private void SpawnChaser(MazeCell[,] mazeData)
+    {
+        if (chaserCubePrefab == null) return;
+
+        // Spawn at corner (0, 0), farthest from the center player spawn
+        Vector2Int cornerCell = new Vector2Int(0, 0);
+        float spawnY = chaserCubePrefab.GetComponent<EnemyChase>().heightOffset;
+        Vector3 spawnPos = new Vector3(cornerCell.x * CellSize, spawnY, cornerCell.y * CellSize);
+
+        GameObject chaserObj = Instantiate(chaserCubePrefab, spawnPos, Quaternion.identity, transform);
+        EnemyChase chaser = chaserObj.GetComponent<EnemyChase>();
+
+        if (chaser != null)
+        {
+            chaser.Init(mazeGenerator, playerTransform, CellSize);
+        }
     }
 
     //Spawns player in the middle of the maze
@@ -157,6 +204,42 @@ public class MazeRenderer : MonoBehaviour
 
             Instantiate(orbPrefab, spawnPos, Quaternion.identity, transform);
         }
+    }
+    public void OpenRandomExit()
+    {
+       Debug.Log($"[EXIT DEBUG] OpenRandomExit triggered! Candidates: {outerWallCandidates.Count}");
+        if (outerWallCandidates.Count == 0) return;
+
+        OuterWallCandidate chosen = outerWallCandidates[Random.Range(0, outerWallCandidates.Count)];
+       Debug.Log($"[EXIT DEBUG] Selected cell ({chosen.x}, {chosen.y}) side: {chosen.exitSide}", chosen.cellObj.gameObject);
+
+        Vector3 exitOffset = chosen.exitSide switch
+        {
+            Direction.Left => new Vector3(-CellSize, 0f, 0f),
+            Direction.Right => new Vector3(CellSize, 0f, 0f),
+            Direction.Down => new Vector3(0f, 0f, -CellSize),
+            Direction.Up => new Vector3(0f, 0f, CellSize),
+            _ => Vector3.zero
+        };
+
+        // Color the exit wall and disable its collider so the player can walk through it
+        chosen.cellObj.SetExitWall(chosen.exitSide, exitWallMaterial, true);
+
+        // Create an invisible trigger zone just outside the exit to trigger the win screen
+        CreateWinTrigger(chosen.cellObj.transform.position + exitOffset);
+    }
+
+    private void CreateWinTrigger(Vector3 worldPos)
+    {
+        GameObject triggerObj = new GameObject("MazeExitTrigger");
+        triggerObj.transform.position = worldPos + Vector3.up * 1f;
+        triggerObj.transform.parent = transform;
+
+        BoxCollider col = triggerObj.AddComponent<BoxCollider>();
+        col.isTrigger = true;
+        col.size = new Vector3(CellSize, 2f, CellSize);
+
+        triggerObj.AddComponent<ExitWinTrigger>();
     }
 
 }

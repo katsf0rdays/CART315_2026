@@ -15,16 +15,20 @@ public class MazeGenerator : MonoBehaviour
 
     public MazeCell[,] GetMaze()
     {
-        maze = new MazeCell[mazeWidth, mazeHeight]; 
-        for (int x = 0; x < mazeWidth; x++)
+        if (maze == null)
         {
-            for (int y = 0; y < mazeHeight; y++)
+            maze = new MazeCell[mazeWidth, mazeHeight];
+            for (int x = 0; x < mazeWidth; x++)
             {
-                maze[x, y] = new MazeCell(x, y);
+                for (int y = 0; y < mazeHeight; y++)
+                {
+                    maze[x, y] = new MazeCell(x, y);
+                }
             }
+
+            CarvePath(startX, startY);
         }
 
-        CarvePath(startX, startY);
         return maze; 
     }
 

@@ -12,8 +12,11 @@ EditorBuildSettings:
     path: Assets/Scenes/Game.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
-    path: Assets/Scenes/EndMenu.unity
+    path: Assets/Scenes/CaughtMenu.unity
     guid: 57b556aeb0284f940a49672fb7101402
+  - enabled: 1
+    path: Assets/Scenes/EndMenu.unity
+    guid: db9022dbe06f0dd41abe41bf8844df93
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

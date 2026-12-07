@@ -14,4 +14,34 @@ public class MazeCellObject : MonoBehaviour
         rightWall.SetActive(right);
         leftWall.SetActive(left);
     }
+
+    public void SetExitWall(Direction side, Material exitMaterial, bool passable)
+    {
+        GameObject targetWall = side switch
+        {
+            Direction.Up => topWall,
+            Direction.Down => bottomWall,
+            Direction.Right => rightWall,
+            Direction.Left => leftWall,
+            _ => null
+        };
+
+        if (targetWall == null) return;
+
+        targetWall.SetActive(true);
+
+        if (exitMaterial != null)
+        {
+            foreach (Renderer wallRenderer in targetWall.GetComponentsInChildren<Renderer>())
+            {
+                wallRenderer.material = exitMaterial;
+            }
+        }
+
+        // Disable all colliders on that wall so the player can walk through
+        foreach (Collider wallCollider in targetWall.GetComponentsInChildren<Collider>())
+        {
+            wallCollider.enabled = !passable;
+        }
+    }
 }

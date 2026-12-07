@@ -25,4 +25,4 @@ public class ToggleLight : MonoBehaviour
         flashlightSound.Play(); 
     }
 }
-//Useless code, will just have it in here case
+//Useless code, will just have it in here case of potential use
