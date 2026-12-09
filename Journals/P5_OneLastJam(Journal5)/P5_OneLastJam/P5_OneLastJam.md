@@ -1,5 +1,5 @@
 
-Outlined Steps 
+Outlined Steps (At the start, did not always follow this to the end)
 1. Maze creation 
 2. Material implementation
 3. Flashlight implementation (now ditched)
@@ -48,7 +48,25 @@ The maze creation was a very rewarding first part of the game that came together
 - Once that was done, I had to make sure that each orb spawned a certain distance away from each other. Which gave the following result: 
   ![[Pasted image 20261208015150.png]]
 - Since the maze was different every time, the orbs would be in slightly different spots every time as well, but they would tend to keep the same relative spots on the outer points of the maze. 
-- If I were to change this in the future it would be so that the positions of the spawned orbs would be more random and sparatic. 
+- If I were to change this in the future it would be so that the positions of the spawned orbs would be more random and sporadic. 
 - I then added a glowing material to them as well as changed the sound for when they were picked up. 
+- One of the most tedious part afterwards was adding 3D sound to the orbs so that the player could identify where to go to collect the orbs. Fiddling around with the spatial audio settings and doppler level finally helped but I think I still would have made it better if I had more time. 
 
--> 
+-> Enemy UI + Implementation 
+- Initially I wanted to have a specific looking enemy that I made myself in blender or photoshop as a png but I searched on the unity store first to no avail. Then it sort of came to me that it would be easier if it was a simple 3D object for coding simplicity as well. Therefore I ended up using just a 3D cube that is highlighted like the orbs, but in red this time. 
+- The biggest issues for the enemy was making sure that 1. it would spawn completely away from the player, and 2. that it wouldn't clip through walls. Unfortunately the latter wasn't exactly done 100%, so there are times still where the enemy looks like it clips the wall due to the material sticking out. 
+- I also wanted to implement some mechanics when you look at the enemy, therefore an audio now gets played and the screen shakes whenever the player looks at it. This really added to the horror aspect due to the general game having no sound aside from the audio of the orbs in the distant. 
+- I also made the movement speed of the enemy be incremented by 0.15 every time a player picks up an orb. This amplifies the difficulty and contributes more to the looping theme as sometimes it's quite hard to find the exit door and outrun the enemy. 
+
+-> Ending UI + door 
+The exit door consists of opening up when the player collects all of the orbs.
+This was something that I wasn't sure how I was going to implement as I had a couple of ideas from the get go. One included either creating a physical string/rectangle that would guide the player to the door and would constantly update its path to the fastest way to the door. My second idea was lighting up the floor panels in a similar fashion that shows the player to the exit door.
+- In the end, I decided to first create a door to exit the maze, ie making a certain wall at one of the extremities light up, and then add a 3D spatial sound similar to that of an orb. I had a bunch of issues along the way, which included either the door not lighting up, or this specific one; where it doesn't exactly show but the glowing affect would be casted to the poll as well (circled in red), because its a child of the specific wall segment. After a lot of trial and error, this was fixed and now looks like what is in the screenshot.
+![[Pasted image 20261209035400.png]]
+- Similar to the orb, the sound adjustments were tedious, as it always sounded like the door could be heard from everywhere around the map. It still is not perfect but I fiddled with the doppler level again as well as spatial blend to make sure it was relatively easy to follow. I think that because the maze is somewhat large, it can be still confusing as to where the sound is coming from. If I had to change things that would be definitely something of priority. 
+
+
+Overall this was a really fun project that I hope to polish in the near future with a more fledged enemy. This game in particular made me realize my passion for game making and how I really enjoy when elements start combining to create something I am proud of. I loved watching as each step of the process got realized, especially seeing the maze getting rendered for the first time made me think wow, this is going to be something fun and I can't wait to add to it.  
+
+
+
